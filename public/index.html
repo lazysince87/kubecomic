@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="KubeComic — Kubernetes-powered comic chapter delivery platform" />
+  <title>KubeComic — Comic Delivery Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header id="main-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⎈</span>
+        <h1>KubeComic</h1>
+        <span class="badge">K8s Powered</span>
+      </div>
+      <div class="header-actions">
+        <div id="health-indicator" class="health-dot" title="Checking..."></div>
+        <button id="btn-open-upload" class="btn btn-primary" onclick="openModal()">
+          <span>+</span> New Chapter
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Stats Bar -->
+  <section id="stats-bar">
+    <div class="stat-card">
+      <span class="stat-value" id="stat-total">0</span>
+      <span class="stat-label">Total Chapters</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="stat-published">0</span>
+      <span class="stat-label">Published</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="stat-drafts">0</span>
+      <span class="stat-label">Drafts</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="stat-db">—</span>
+      <span class="stat-label">Database</span>
+    </div>
+  </section>
+
+  <!-- Comic Grid -->
+  <main>
+    <div id="comics-grid" class="comics-grid">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading comics...</p>
+      </div>
+    </div>
+    <div id="empty-state" class="empty-state" style="display:none;">
+      <span class="empty-icon">📚</span>
+      <h2>No Comics Yet</h2>
+      <p>Upload your first comic chapter to get started.</p>
+      <button class="btn btn-primary" onclick="openModal()">+ New Chapter</button>
+    </div>
+  </main>
+
+  <!-- Upload Modal -->
+  <div id="modal-overlay" class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 id="modal-title">New Comic Chapter</h2>
+        <button class="btn-close" onclick="closeModal()">&times;</button>
+      </div>
+      <form id="comic-form" onsubmit="handleSubmit(event)">
+        <input type="hidden" id="form-id" value="" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="form-title">Series Title *</label>
+            <input type="text" id="form-title" name="title" required placeholder="e.g. The Kubernetes Chronicles" />
+          </div>
+          <div class="form-group form-group-sm">
+            <label for="form-chapter">Chapter # *</label>
+            <input type="number" id="form-chapter" name="chapter" required min="1" placeholder="1" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="form-chapterTitle">Chapter Title *</label>
+          <input type="text" id="form-chapterTitle" name="chapterTitle" required placeholder="e.g. The Container Awakens" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="form-author">Author</label>
+            <input type="text" id="form-author" name="author" placeholder="Author name" />
+          </div>
+          <div class="form-group form-group-sm">
+            <label for="form-pages">Pages</label>
+            <input type="number" id="form-pages" name="pages" min="0" placeholder="24" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="form-synopsis">Synopsis</label>
+          <textarea id="form-synopsis" name="synopsis" rows="3" placeholder="Brief description of this chapter..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="form-status">Status</label>
+            <select id="form-status" name="status">
+              <option value="draft">Draft</option>
+              <option value="published">Published</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="form-releaseDate">Release Date</label>
+            <input type="date" id="form-releaseDate" name="releaseDate" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="form-thumbnail">Chapter Thumbnail</label>
+          <div class="file-upload" id="file-upload-zone">
+            <input type="file" id="form-thumbnail" name="thumbnail" accept="image/*" onchange="previewImage(this)" />
+            <div id="file-upload-content" class="file-upload-content">
+              <span class="file-upload-icon">🖼️</span>
+              <p>Click or drag an image here</p>
+              <span class="file-upload-hint">JPEG, PNG, GIF, WebP (max 10MB)</span>
+            </div>
+            <img id="file-preview" class="file-preview" style="display:none;" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit">Create Chapter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
